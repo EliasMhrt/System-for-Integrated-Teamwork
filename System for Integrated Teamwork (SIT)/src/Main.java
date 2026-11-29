@@ -2,13 +2,15 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Scanner;
 
+/** Starts the System for Integrated Teamwork app. */
 public class Main {
-
-    public static final String LEVEL = "Level 3";
-
     private static final String DATA_FILE = "data.txt";
     private static final String PORTAL_FILE = "sit_portal.txt";
 
+    /**
+     * Starts the app.
+     * @param args the app start values
+     */
     public static void main(String[] args) {
         SystemManager manager = new SystemManager(DATA_FILE);
         boolean loaded = manager.loadFromFile();
@@ -124,7 +126,6 @@ public class Main {
         System.out.println();
         System.out.println("===== SYSTEM FOR INTEGRATED TEAMWORK (SIT) =====");
         System.out.println("Signed in as " + user.getName() + " | Role: " + user.getRole());
-        System.out.println("Build level: " + LEVEL);
         System.out.println("1. My dashboard");
         System.out.println("2. View all projects");
         System.out.println("3. Open project dashboard");
@@ -175,11 +176,6 @@ public class Main {
     private static void printPrompt(String prompt) {
         System.out.print(prompt);
         System.out.flush();
-    }
-
-    private static void printSectionHeader(String title) {
-        System.out.println();
-        System.out.println("--- " + title + " ---");
     }
 
     private static void printDenied(Student user) {
