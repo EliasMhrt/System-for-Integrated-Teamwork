@@ -22,6 +22,15 @@ public class SystemManager {
     }
 
     /**
+     * Runs the clear operation.
+     */
+    public void clear() {
+        this.students.clear();
+        this.projects.clear();
+        this.nextProjectId = 1;
+    }
+
+    /**
      * Gets students.
      * @return the result
      */
@@ -261,6 +270,16 @@ public class SystemManager {
     }
 
     /**
+     * Gets dashboard for student.
+     * @param studentId the student ID
+     * @return the result
+     */
+    public String getDashboardForStudent(String studentId) {
+        String text = "Projects: " + this.findProjectsForStudent(studentId).size();
+        return text;
+    }
+
+    /**
      * Runs the savetofile operation.
      * @return the result
      */
@@ -353,6 +372,7 @@ public class SystemManager {
      */
     public boolean loadFromFile() {
         boolean loaded = false;
+        this.clear();
 
         try {
             BufferedReader reader = new BufferedReader(new FileReader(this.dataFileName));
