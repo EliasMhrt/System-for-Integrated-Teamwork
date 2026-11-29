@@ -98,7 +98,7 @@ public class Notifications {
         } else if (days == 0) {
             when = "DUE TODAY";
         } else {
-            when = "due in " + days + " day(s)";
+            when = "due in " + days + " day(s) - plan ahead";
         }
         messages.add(label + " | " + date + " | " + when);
     }
