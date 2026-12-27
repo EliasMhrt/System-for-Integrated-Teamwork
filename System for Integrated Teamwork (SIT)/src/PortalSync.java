@@ -10,6 +10,7 @@ public class PortalSync {
     private SystemManager manager;
     private int studentsAdded;
     private int milestonesAdded;
+    private ArrayList<String[]> pendingMilestones;
 
     /**
      * Creates a new PortalSync.
@@ -21,6 +22,7 @@ public class PortalSync {
         this.manager = manager;
         this.studentsAdded = 0;
         this.milestonesAdded = 0;
+        this.pendingMilestones = new ArrayList<String[]>();
     }
 
     /**
@@ -114,18 +116,10 @@ public class PortalSync {
                     }
                 } else if (parts.length >= 5 && parts[0].equals("PORTAL_MILESTONE")) {
                     Project project = this.manager.findProjectByName(parts[1]);
-                    if (project != null) {
-                        boolean alreadyThere = false;
-                        int i = 0;
-                        while (i < project.getMilestones().size()) {
-                            Milestone current = project.getMilestones().get(i);
-                            if (current.getTitle().equals(parts[2]) && current.getDate().equals(parts[3])) {
-                                alreadyThere = true;
-                            }
-                            i = i + 1;
-                        }
-                        if (alreadyThere == false) {
-                            this.manager.addMilestone(project.getId(), parts[2], parts[3], parts[4]);
+                    if (project == null) {
+                        this.pendingMilestones.add(parts);
+                    } else {
+                        if (this.addIfNew(project, parts)) {
                             this.milestonesAdded = this.milestonesAdded + 1;
                         }
                     }
@@ -174,6 +168,71 @@ public class PortalSync {
     public boolean isPortalAvailable() {
         java.io.File portalFile = new java.io.File(this.fileName);
         return portalFile.exists();
+    }
+
+    /**
+     * Gets the number of milestones waiting for their project.
+     * @return the result
+     */
+    public int getPendingMilestoneCount() {
+        return this.pendingMilestones.size();
+    }
+
+    /**
+     * Gets readable descriptions of pending milestones.
+     * @return the result
+     */
+    public ArrayList<String> getPendingMessages() {
+        ArrayList<String> messages = new ArrayList<String>();
+        int i = 0;
+        while (i < this.pendingMilestones.size()) {
+            String[] row = this.pendingMilestones.get(i);
+            messages.add("Pending: " + row[1] + " | " + row[4] + ": "
+                    + row[2] + " (" + row[3] + ")");
+            i = i + 1;
+        }
+        return messages;
+    }
+
+    /**
+     * Applies pending milestones now that their projects may exist.
+     * @return the number of milestones applied
+     */
+    public int applyPendingMilestones() {
+        int applied = 0;
+        ArrayList<String[]> stillPending = new ArrayList<String[]>();
+        int i = 0;
+        while (i < this.pendingMilestones.size()) {
+            String[] row = this.pendingMilestones.get(i);
+            Project project = this.manager.findProjectByName(row[1]);
+            if (project == null) {
+                stillPending.add(row);
+            } else {
+                if (this.addIfNew(project, row)) {
+                    this.milestonesAdded = this.milestonesAdded + 1;
+                    applied = applied + 1;
+                }
+            }
+            i = i + 1;
+        }
+        this.pendingMilestones = stillPending;
+        return applied;
+    }
+
+    private boolean addIfNew(Project project, String[] row) {
+        boolean alreadyThere = false;
+        int i = 0;
+        while (i < project.getMilestones().size()) {
+            Milestone current = project.getMilestones().get(i);
+            if (current.getTitle().equals(row[2]) && current.getDate().equals(row[3])) {
+                alreadyThere = true;
+            }
+            i = i + 1;
+        }
+        if (alreadyThere == false) {
+            this.manager.addMilestone(project.getId(), row[2], row[3], row[4]);
+        }
+        return alreadyThere == false;
     }
 
     private String[] splitLine(String line) {
