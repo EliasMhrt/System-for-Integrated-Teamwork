@@ -113,7 +113,8 @@ public class Task {
      */
     public void setStatus(String status) {
         boolean allowed = false;
-        if (status.equals(STATUS_TO_DO) || status.equals(STATUS_DOING) || status.equals(STATUS_DONE)) {
+        if (status != null && (status.equals(STATUS_TO_DO)
+                || status.equals(STATUS_DOING) || status.equals(STATUS_DONE))) {
             allowed = true;
         }
         if (allowed) {
@@ -126,7 +127,11 @@ public class Task {
      * @param assignedStudentId the assigned student ID
      */
     public void setAssignedStudentId(String assignedStudentId) {
-        this.assignedStudentId = assignedStudentId;
+        if (assignedStudentId == null || assignedStudentId.trim().length() == 0) {
+            this.assignedStudentId = NO_STUDENT;
+        } else {
+            this.assignedStudentId = assignedStudentId;
+        }
     }
 
     /**
@@ -155,11 +160,37 @@ public class Task {
      */
     public boolean isOverdue() {
         boolean overdue = false;
-        String today = LocalDate.now().toString();
-        if (this.deadline.compareTo(today) < 0) {
-            overdue = true;
+        try {
+            if (LocalDate.parse(this.deadline).isBefore(LocalDate.now())) {
+                overdue = true;
+            }
+        } catch (Exception error) {
+            overdue = false;
         }
         return overdue && this.isDone() == false;
+    }
+
+    /**
+     * Checks if the task is assigned to a student.
+     * @return the result
+     */
+    public boolean isAssigned() {
+        return NO_STUDENT.equals(this.assignedStudentId) == false;
+    }
+
+    /**
+     * Gets the number of days until the deadline.
+     * @return the result
+     */
+    public int daysUntil() {
+        int answer = 9999;
+        try {
+            answer = (int) (LocalDate.parse(this.deadline).toEpochDay()
+                    - LocalDate.now().toEpochDay());
+        } catch (Exception error) {
+            answer = 9999;
+        }
+        return answer;
     }
 
     /**
@@ -176,4 +207,10 @@ public class Task {
         }
         return text;
     }
+
+    public boolean isNearDeadline() {
+        int days = this.daysUntil();
+        return this.isDone() == false && days >= 0 && days <= 7;
+    }
+
 }
