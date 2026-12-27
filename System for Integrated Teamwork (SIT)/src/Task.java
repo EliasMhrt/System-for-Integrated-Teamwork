@@ -213,4 +213,8 @@ public class Task {
         return this.isDone() == false && days >= 0 && days <= 7;
     }
 
+    public boolean isUnassigned() {
+        return NO_STUDENT.equals(this.assignedStudentId);
+    }
+
 }
