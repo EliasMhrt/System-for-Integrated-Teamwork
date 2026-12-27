@@ -219,4 +219,8 @@ public class SITController {
         return this.manager.getStudents().size();
     }
 
+    public int getProjectCount() {
+        return this.manager.getProjects().size();
+    }
+
 }
