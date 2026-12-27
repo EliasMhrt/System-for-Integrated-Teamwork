@@ -119,11 +119,14 @@ public class Student {
      */
     public void setRole(String role) {
         boolean allowed = false;
-        if (role.equals(ROLE_LEAD) || role.equals(ROLE_COORDINATOR) || role.equals(ROLE_MEMBER)) {
+        if (role != null && (role.equals(ROLE_LEAD)
+                || role.equals(ROLE_COORDINATOR) || role.equals(ROLE_MEMBER))) {
             allowed = true;
         }
         if (allowed) {
             this.role = role;
+        } else {
+            this.role = ROLE_MEMBER;
         }
     }
 
@@ -148,6 +151,38 @@ public class Student {
      */
     public void setNotifyEnabled(boolean notifyEnabled) {
         this.notifyEnabled = notifyEnabled;
+    }
+
+    /**
+     * Checks if the student is a Team Lead.
+     * @return the result
+     */
+    public boolean isLead() {
+        return this.role.equals(ROLE_LEAD);
+    }
+
+    /**
+     * Checks if the student is a Coordinator.
+     * @return the result
+     */
+    public boolean isCoordinator() {
+        return this.role.equals(ROLE_COORDINATOR);
+    }
+
+    /**
+     * Checks if the student can manage accounts and projects.
+     * @return the result
+     */
+    public boolean canManage() {
+        return this.isLead() || this.isCoordinator();
+    }
+
+    /**
+     * Checks if the student can assign tasks.
+     * @return the result
+     */
+    public boolean canAssign() {
+        return this.isLead();
     }
 
     /**
