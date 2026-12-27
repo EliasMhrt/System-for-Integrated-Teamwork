@@ -214,4 +214,23 @@ public class Student {
         text = text + " | Notify: " + this.notifyDays + " day(s), enabled=" + this.notifyEnabled;
         return text;
     }
+
+    public String getCompactName() {
+        return this.name + " (" + this.role + ")";
+    }
+
+    public String getNotificationStatus() {
+        if (this.notifyEnabled) {
+            return "Notifications on, " + this.notifyDays + " day(s)";
+        }
+        return "Notifications off";
+    }
+
+    public boolean isDisplayMember() {
+        return this.name != null && this.name.trim().length() > 0;
+    }
+
+    public String getProfileSummary() {
+        return this.id + " | " + this.getCompactName() + " | " + this.studentNumber;
+    }
 }
