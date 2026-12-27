@@ -262,6 +262,131 @@ public class Project {
     }
 
     /**
+     * Removes a task from the project.
+     * @param taskId the task ID
+     * @return the result
+     */
+    public boolean removeTask(int taskId) {
+        boolean removed = false;
+        int i = 0;
+        while (i < this.tasks.size()) {
+            if (this.tasks.get(i).getId() == taskId) {
+                this.tasks.remove(i);
+                removed = true;
+                i = i - 1;
+            }
+            i = i + 1;
+        }
+        return removed;
+    }
+
+    /**
+     * Removes a student from the team and unassigns their tasks.
+     * @param studentId the student ID
+     * @return the result
+     */
+    public boolean removeTeamMember(String studentId) {
+        boolean removed = false;
+        int i = 0;
+        while (i < this.team.size()) {
+            if (this.team.get(i).getId().equals(studentId)) {
+                this.team.remove(i);
+                removed = true;
+                i = i - 1;
+            }
+            i = i + 1;
+        }
+        if (removed) {
+            int j = 0;
+            while (j < this.tasks.size()) {
+                Task current = this.tasks.get(j);
+                if (current.getAssignedStudentId().equals(studentId)) {
+                    current.setAssignedStudentId(Task.NO_STUDENT);
+                }
+                j = j + 1;
+            }
+        }
+        return removed;
+    }
+
+    /**
+     * Gets milestones sorted by date.
+     * @return the result
+     */
+    public ArrayList<Milestone> getSortedMilestones() {
+        ArrayList<Milestone> sorted = new ArrayList<Milestone>();
+        int i = 0;
+        while (i < this.milestones.size()) {
+            sorted.add(this.milestones.get(i));
+            i = i + 1;
+        }
+        int a = 0;
+        while (a < sorted.size() - 1) {
+            int smallest = a;
+            int b = a + 1;
+            while (b < sorted.size()) {
+                if (sorted.get(b).getDate().compareTo(sorted.get(smallest).getDate()) < 0) {
+                    smallest = b;
+                }
+                b = b + 1;
+            }
+            Milestone temporary = sorted.get(a);
+            sorted.set(a, sorted.get(smallest));
+            sorted.set(smallest, temporary);
+            a = a + 1;
+        }
+        return sorted;
+    }
+
+    /**
+     * Gets tasks sorted by deadline.
+     * @return the result
+     */
+    public ArrayList<Task> getSortedTasksByDeadline() {
+        ArrayList<Task> sorted = new ArrayList<Task>();
+        int i = 0;
+        while (i < this.tasks.size()) {
+            sorted.add(this.tasks.get(i));
+            i = i + 1;
+        }
+        int a = 0;
+        while (a < sorted.size() - 1) {
+            int smallest = a;
+            int b = a + 1;
+            while (b < sorted.size()) {
+                if (sorted.get(b).getDeadline().compareTo(sorted.get(smallest).getDeadline()) < 0) {
+                    smallest = b;
+                }
+                b = b + 1;
+            }
+            Task temporary = sorted.get(a);
+            sorted.set(a, sorted.get(smallest));
+            sorted.set(smallest, temporary);
+            a = a + 1;
+        }
+        return sorted;
+    }
+
+    /**
+     * Gets the most recent log entries.
+     * @param howMany the number of entries
+     * @return the result
+     */
+    public ArrayList<LogEntry> getRecentLog(int howMany) {
+        ArrayList<LogEntry> recent = new ArrayList<LogEntry>();
+        int start = this.log.size() - howMany;
+        if (start < 0) {
+            start = 0;
+        }
+        int i = start;
+        while (i < this.log.size()) {
+            recent.add(this.log.get(i));
+            i = i + 1;
+        }
+        return recent;
+    }
+
+    /**
      * Gets tasks and milestones that are coming soon.
      * @return the result
      */
