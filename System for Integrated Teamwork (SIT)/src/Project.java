@@ -464,4 +464,9 @@ public class Project {
         text = text + " | Check-ins: " + this.milestones.size();
         return text;
     }
+
+    public int getMilestoneCount() {
+        return this.milestones.size();
+    }
+
 }
