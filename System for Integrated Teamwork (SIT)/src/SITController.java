@@ -214,4 +214,9 @@ public class SITController {
     public boolean save() {
         return this.manager.saveToFile();
     }
+
+    public int getStudentCount() {
+        return this.manager.getStudents().size();
+    }
+
 }
