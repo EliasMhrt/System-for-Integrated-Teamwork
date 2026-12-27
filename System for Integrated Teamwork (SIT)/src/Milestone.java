@@ -67,9 +67,12 @@ public class Milestone {
      */
     public boolean isOverdue() {
         boolean overdue = false;
-        String today = LocalDate.now().toString();
-        if (this.date.compareTo(today) < 0) {
-            overdue = true;
+        try {
+            if (LocalDate.parse(this.date).isBefore(LocalDate.now())) {
+                overdue = true;
+            }
+        } catch (Exception error) {
+            overdue = false;
         }
         return overdue;
     }
