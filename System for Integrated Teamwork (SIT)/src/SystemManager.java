@@ -1,6 +1,7 @@
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.FileWriter;
+import java.time.LocalDate;
 import java.util.ArrayList;
 
 /** Manages users and project data in the app. */
@@ -267,6 +268,121 @@ public class SystemManager {
             added = true;
         }
         return added;
+    }
+
+    /**
+     * Edits an existing task after validating its date and assignee.
+     * @param projectId the project ID
+     * @param taskId the task ID
+     * @param title the title
+     * @param description the description
+     * @param deadline the deadline
+     * @param assignedStudentId the assigned student ID
+     * @return the result
+     */
+    public boolean updateTask(int projectId, int taskId, String title, String description,
+                              String deadline, String assignedStudentId) {
+        boolean updated = false;
+        Project project = this.findProjectById(projectId);
+        if (project == null || title == null || title.trim().length() == 0
+                || deadline == null || assignedStudentId == null) {
+            return false;
+        }
+        Task task = project.findTaskById(taskId);
+        if (task == null) {
+            return false;
+        }
+        try {
+            LocalDate.parse(deadline);
+        } catch (Exception error) {
+            return false;
+        }
+        if (assignedStudentId.equals(Task.NO_STUDENT) == false
+                && project.isStudentOnTeam(assignedStudentId) == false) {
+            return false;
+        }
+        task.setTitle(title.trim());
+        task.setDescription(description == null ? "" : description.trim());
+        task.setDeadline(deadline);
+        task.setAssignedStudentId(assignedStudentId);
+        updated = true;
+        return updated;
+    }
+
+    /**
+     * Deletes a task from a project.
+     * @param projectId the project ID
+     * @param taskId the task ID
+     * @return the result
+     */
+    public boolean deleteTask(int projectId, int taskId) {
+        boolean deleted = false;
+        Project project = this.findProjectById(projectId);
+        if (project != null) {
+            Task task = project.findTaskById(taskId);
+            if (task != null) {
+                String title = task.getTitle();
+                deleted = project.removeTask(taskId);
+                if (deleted) {
+                    project.addLog("System", "Task '" + title + "' was deleted.");
+                }
+            }
+        }
+        return deleted;
+    }
+
+    /**
+     * Removes a student from a project team.
+     * @param projectId the project ID
+     * @param studentId the student ID
+     * @return the result
+     */
+    public boolean removeStudentFromProject(int projectId, String studentId) {
+        boolean removed = false;
+        Project project = this.findProjectById(projectId);
+        Student student = this.findStudentById(studentId);
+        if (project != null && student != null) {
+            removed = project.removeTeamMember(studentId);
+            if (removed) {
+                project.addLog("System", student.getName() + " was removed from the team.");
+            }
+        }
+        return removed;
+    }
+
+    /**
+     * Deletes a student from every team and the system.
+     * @param studentId the student ID
+     * @return the result
+     */
+    public boolean deleteStudent(String studentId) {
+        boolean deleted = false;
+        Student student = this.findStudentById(studentId);
+        if (student == null) {
+            return false;
+        }
+        int leadCount = 0;
+        int i = 0;
+        while (i < this.students.size()) {
+            if (this.students.get(i).isLead()) {
+                leadCount = leadCount + 1;
+            }
+            i = i + 1;
+        }
+        if (student.isLead() && leadCount <= 1) {
+            return false;
+        }
+        int j = 0;
+        while (j < this.projects.size()) {
+            Project project = this.projects.get(j);
+            if (project.isStudentOnTeam(studentId)) {
+                project.removeTeamMember(studentId);
+                project.addLog("System", student.getName() + " was removed from the system.");
+            }
+            j = j + 1;
+        }
+        deleted = this.students.remove(student);
+        return deleted;
     }
 
     /**
