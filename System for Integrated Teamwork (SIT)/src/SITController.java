@@ -223,4 +223,15 @@ public class SITController {
         return this.manager.getProjects().size();
     }
 
+    public boolean canViewNotifications(Student user) {
+        return user != null && user.getNotifyEnabled();
+    }
+
+    public String getSystemSummary(Student actor) {
+        if (actor == null) {
+            return "No signed-in user";
+        }
+        return actor.getName() + " | Students: " + this.getStudentCount()
+                + " | Projects: " + this.getProjectCount();
+    }
 }
