@@ -138,4 +138,11 @@ public class Notifications {
         return overdue;
     }
 
+    public int countAlertsFor(Student student) {
+        if (student == null) {
+            return 0;
+        }
+        return this.buildFor(student).size();
+    }
+
 }
