@@ -217,4 +217,14 @@ public class Task {
         return NO_STUDENT.equals(this.assignedStudentId);
     }
 
+    public String getStatusSummary() {
+        return this.title + " [" + this.status + "]";
+    }
+
+    public String getAssignmentSummary() {
+        if (this.isUnassigned()) {
+            return this.title + " | Unassigned";
+        }
+        return this.title + " | Assigned to " + this.assignedStudentId;
+    }
 }
