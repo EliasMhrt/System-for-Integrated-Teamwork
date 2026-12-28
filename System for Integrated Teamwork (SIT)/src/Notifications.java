@@ -121,4 +121,21 @@ public class Notifications {
         }
         return answer;
     }
+
+    public ArrayList<String> buildOverdueOnly(Student student) {
+        ArrayList<String> overdue = new ArrayList<String>();
+        if (student == null || student.getNotifyEnabled() == false) {
+            return overdue;
+        }
+        ArrayList<String> messages = this.buildFor(student);
+        int i = 0;
+        while (i < messages.size()) {
+            if (messages.get(i).toLowerCase().indexOf("overdue") >= 0) {
+                overdue.add(messages.get(i));
+            }
+            i = i + 1;
+        }
+        return overdue;
+    }
+
 }
