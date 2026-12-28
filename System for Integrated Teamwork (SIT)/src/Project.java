@@ -473,4 +473,19 @@ public class Project {
         return this.tasks.size();
     }
 
+    public int getTeamSize() {
+        return this.team.size();
+    }
+
+    public int getOverdueTaskCount() {
+        int count = 0;
+        int i = 0;
+        while (i < this.tasks.size()) {
+            if (this.tasks.get(i).isOverdue()) {
+                count = count + 1;
+            }
+            i = i + 1;
+        }
+        return count;
+    }
 }
