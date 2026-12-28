@@ -469,4 +469,8 @@ public class Project {
         return this.milestones.size();
     }
 
+    public int getTaskCount() {
+        return this.tasks.size();
+    }
+
 }
