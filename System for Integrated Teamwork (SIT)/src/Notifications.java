@@ -145,4 +145,12 @@ public class Notifications {
         return this.buildFor(student).size();
     }
 
+    public boolean hasAlertsFor(Student student) {
+        return this.countAlertsFor(student) > 0;
+    }
+
+    public String getUrgencySummary(Student student) {
+        int count = this.countAlertsFor(student);
+        return count == 0 ? "No alerts" : count + " alert(s)";
+    }
 }
