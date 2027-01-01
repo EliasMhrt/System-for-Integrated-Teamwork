@@ -43,10 +43,20 @@ public class SITApp extends JFrame {
         boolean loaded = this.manager.loadFromFile();
         this.portal = new PortalSync(PORTAL_FILE, this.manager);
         boolean sampleCreated = this.portal.createSampleIfMissing();
+        boolean portalSynced = this.portal.sync();
         this.controller = new SITController(this.manager);
         System.out.println(loaded ? "Saved data was loaded." : "Starting with an empty system.");
         if (sampleCreated) {
             System.out.println("A sample SIT portal file was created: " + PORTAL_FILE);
+        }
+        if (portalSynced) {
+            System.out.println("Portal sync completed. Students imported: "
+                    + this.portal.getStudentsAdded() + ".");
+            if (this.portal.getStudentsAdded() > 0 && this.manager.saveToFile() == false) {
+                System.out.println("Could not save imported student accounts.");
+            }
+        } else {
+            System.out.println("Portal sync failed; no portal accounts were imported.");
         }
 
         this.setTitle("System for Integrated Teamwork (SIT)");
@@ -133,7 +143,7 @@ public class SITApp extends JFrame {
                 this.currentUser, onChange);
         this.projectPanel = new ProjectPanel(this.manager, this.controller,
                 this.currentUser, this.portal, onChange);
-        this.calendarPanel = new CalendarPanel(this.manager);
+        this.calendarPanel = new CalendarPanel(this.manager, this.currentUser);
         this.notificationsPanel = new NotificationsPanel(this.manager,
                 this.currentUser, onChange);
         this.portalSyncPanel = new PortalSyncPanel(this.portal,

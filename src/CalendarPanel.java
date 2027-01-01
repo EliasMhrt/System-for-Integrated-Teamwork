@@ -13,12 +13,14 @@ import javax.swing.table.DefaultTableModel;
 public class CalendarPanel extends JPanel {
 
     private SystemManager manager;
+    private Student currentUser;
     private DefaultTableModel tableModel;
     private JTable table;
     private ArrayList<String[]> entries;
 
-    public CalendarPanel(SystemManager manager) {
+    public CalendarPanel(SystemManager manager, Student currentUser) {
         this.manager = manager;
+        this.currentUser = currentUser;
         this.entries = new ArrayList<String[]>();
         this.tableModel = new DefaultTableModel(
                 new String[] {"Date", "Type", "Description", "Status"}, 0) {
@@ -43,7 +45,7 @@ public class CalendarPanel extends JPanel {
 
     public void refresh() {
         this.entries = new ArrayList<String[]>();
-        ArrayList<Project> projects = this.manager.getProjects();
+        ArrayList<Project> projects = this.manager.getProjectsVisibleTo(this.currentUser);
         int i = 0;
         while (i < projects.size()) {
             Project project = projects.get(i);
