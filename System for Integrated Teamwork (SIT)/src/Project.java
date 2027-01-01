@@ -6,6 +6,8 @@ public class Project {
     private String name;
     private String description;
     private String deadline;
+    private String creatorId;
+    private boolean visibleToNonMembers;
     private ArrayList<Student> team;
     private ArrayList<Task> tasks;
     private ArrayList<Milestone> milestones;
@@ -24,6 +26,8 @@ public class Project {
         this.name = name;
         this.description = description;
         this.deadline = deadline;
+        this.creatorId = "";
+        this.visibleToNonMembers = true;
         this.team = new ArrayList<Student>();
         this.tasks = new ArrayList<Task>();
         this.milestones = new ArrayList<Milestone>();
@@ -61,6 +65,34 @@ public class Project {
      */
     public String getDeadline() {
         return this.deadline;
+    }
+
+    public String getCreatorId() {
+        return this.creatorId;
+    }
+
+    public void setCreatorId(String creatorId) {
+        this.creatorId = creatorId == null ? "" : creatorId;
+    }
+
+    public boolean isVisibleToNonMembers() {
+        return this.visibleToNonMembers;
+    }
+
+    public void setVisibleToNonMembers(boolean visible) {
+        this.visibleToNonMembers = visible;
+    }
+
+    public boolean canChangeVisibility(Student student) {
+        return student != null && (student.canManage()
+                || this.creatorId.equals(student.getId()));
+    }
+
+    public boolean isVisibleTo(Student student) {
+        return student != null && (this.visibleToNonMembers
+                || this.isStudentOnTeam(student.getId())
+                || this.creatorId.equals(student.getId())
+                || student.canManage());
     }
 
     /**
