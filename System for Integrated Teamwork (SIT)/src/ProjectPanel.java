@@ -26,6 +26,7 @@ public class ProjectPanel extends JPanel {
     private PortalSync portal;
     private Runnable onChanged;
     private JComboBox<String> projectCombo;
+    private JButton visibilityButton;
     private JLabel headerLabel;
     private JLabel membershipLabel;
     private JProgressBar progressBar;
@@ -72,6 +73,9 @@ public class ProjectPanel extends JPanel {
         top.add(info, BorderLayout.SOUTH);
 
         JPanel teamButtons = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        this.visibilityButton = new JButton();
+        this.visibilityButton.addActionListener(e -> this.toggleVisibility());
+        teamButtons.add(this.visibilityButton);
         JButton addMemberButton = new JButton("Add member");
         addMemberButton.setEnabled(canManage);
         addMemberButton.addActionListener(e -> this.addMember());
@@ -143,7 +147,7 @@ public class ProjectPanel extends JPanel {
     }
 
     public void refresh() {
-        ArrayList<Project> projects = this.manager.getProjects();
+        ArrayList<Project> projects = this.manager.getProjectsVisibleTo(this.currentUser);
         int selectedIndex = this.projectCombo.getSelectedIndex();
         this.projectCombo.removeAllItems();
         int i = 0;
@@ -153,9 +157,11 @@ public class ProjectPanel extends JPanel {
             i = i + 1;
         }
         if (projects.size() == 0) {
-            this.headerLabel.setText("No projects yet. Use 'New Project' in the toolbar.");
+            this.headerLabel.setText("No projects are visible to you.");
             this.membershipLabel.setText(" ");
             this.progressBar.setValue(0);
+            this.visibilityButton.setText("Hide from non-team");
+            this.visibilityButton.setEnabled(false);
             this.teamModel.setRowCount(0);
             this.taskModel.setRowCount(0);
             this.milestoneModel.setRowCount(0);
@@ -167,6 +173,9 @@ public class ProjectPanel extends JPanel {
         }
         this.projectCombo.setSelectedIndex(selectedIndex);
         Project project = projects.get(selectedIndex);
+        this.visibilityButton.setText(project.isVisibleToNonMembers()
+                ? "Hide from non-team" : "Show to non-team");
+        this.visibilityButton.setEnabled(project.canChangeVisibility(this.currentUser));
 
         this.headerLabel.setText(project.getName() + " | Deadline: " + project.getDeadline()
                 + " | " + project.getDescription());
@@ -223,12 +232,27 @@ public class ProjectPanel extends JPanel {
     }
 
     private Project currentProject() {
-        ArrayList<Project> projects = this.manager.getProjects();
+        ArrayList<Project> projects = this.manager.getProjectsVisibleTo(this.currentUser);
         int index = this.projectCombo.getSelectedIndex();
         if (projects.size() == 0 || index < 0 || index >= projects.size()) {
             return null;
         }
         return projects.get(index);
+    }
+
+    private void toggleVisibility() {
+        Project project = this.currentProject();
+        if (project == null) {
+            return;
+        }
+        boolean visible = project.isVisibleToNonMembers() == false;
+        if (this.controller.setProjectVisibility(project.getId(), visible, this.currentUser)) {
+            this.changed();
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "Only a Team Lead, Coordinator, or project creator can change visibility.",
+                    "Project visibility", JOptionPane.WARNING_MESSAGE);
+        }
     }
 
     private Task selectedTask() {
